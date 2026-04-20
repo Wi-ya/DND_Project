@@ -1,0 +1,28 @@
+# Ignore OS files
+.DS_Store
+
+# Ignore editor settings
+.vscode/settings.json
+
+# Ignore Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Ignore virtual environment
+.venv/
+
+# Ignore PDFs and Office docs
+*.pdf
+*.docx
+*.doc
+*.pptx
+
+# Ignore ChromaDB persistent data
+chroma_db/
+
+# Ignore environment variables
+.env
+
+# Ignore uv lock (optional, keep if you want reproducible installs)
+# uv.lock
