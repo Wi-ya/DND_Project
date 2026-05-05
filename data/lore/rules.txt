@@ -1,0 +1,41 @@
+GAME RULES AND MECHANICS
+
+Dice Rolls
+All uncertain actions are resolved with a d20 roll. Higher is better.
+- 1-5: Critical failure. Things go very wrong.
+- 6-9: Failure. The action fails, sometimes with a complication.
+- 10-14: Partial success. The action partially works but with a cost or twist.
+- 15-19: Success. The action works as intended.
+- 20: Critical success. The action succeeds brilliantly with an added benefit.
+
+Skill Checks
+When a player attempts a non-combat action, a skill check determines the outcome.
+Common skills: Stealth, Persuasion, Deception, Athletics, Perception, Lockpicking, Survival.
+The Dungeon Master sets a Difficulty Class (DC) based on the task:
+- Easy task: DC 8
+- Moderate task: DC 12
+- Hard task: DC 16
+- Very hard task: DC 20
+
+Combat Rules
+Combat is turn-based. Each turn:
+1. Player declares their action (attack, use item, flee, etc.)
+2. Attack roll (d20) determines if the attack hits. A roll of 10 or higher typically hits.
+3. Damage roll (d8 for most weapons) determines how much damage is dealt.
+4. Enemy responds with their own action.
+5. If HP reaches 0, the character is defeated.
+
+Saving Throws
+Some effects require saving throws to resist (poison, traps, spells).
+- Constitution save: resist poison, disease, physical effects
+- Dexterity save: dodge traps, explosions, area effects
+- Wisdom save: resist mind-control, fear, illusions
+
+Resting
+A short rest (1 hour) recovers some HP. A long rest (full night) recovers all HP and abilities. Resting in dangerous areas may be interrupted by random encounters.
+
+Death
+When HP reaches 0, the player is dying. They have 3 rounds to be stabilized before death. On each dying round they must roll a d20: 10+ is a success (need 3 to stabilize), below 10 is a failure (3 failures means death).
+
+Inventory
+Players can carry up to 10 significant items. Common items: weapons, armor, rope, torches, food, water, medicine. Rare items: old-empire relics, magical components, coded documents.

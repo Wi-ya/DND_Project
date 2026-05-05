@@ -172,9 +172,38 @@ project/
 
 ## Priority Order
 
-1. **Core loop working** — lab03 + lab04 integrated, all 6 scenarios runnable (Base System)
-2. **RAG hooked in** — lab08 ChromaDB persistent, injected into DM context (RAG)
-3. **Dice tool live** — lab05 + lab11 MCP dice tool wired into combat (Tools)
-4. **Structured generation** — lab06 character/encounter Pydantic used at campaign start (Planning)
-5. **Innovation add-on** — TTS or NPC image gen via MCP (Additional Tools)
-6. **Polish** — docstrings, README, report writeup (Code Quality)
+1. ✅ **Core loop working** — DM narrative, NPC routing, combat with dice rolls
+2. ✅ **RAG + Memory** — ChromaDB persistent lore book, NPC profile memory, context injection
+3. **Character sheet** — Pydantic character generation at campaign start, `/status` command shows stats
+4. **TTS narration** — `pyttsx3` offline voiced narration for DM responses (innovation add-on)
+5. **MCP dice tools** — LangGraph ReAct agent for advanced tool calling (lab11 pattern)
+6. **Polish** — docstrings, README, Project.md report
+
+---
+
+## Future / Hackathon Ideas
+
+### Character Stats Panel
+- [ ] At campaign start, generate a full `CharacterSheet` (Pydantic, lab06 pattern) with HP, ability scores, class abilities
+- [ ] `/status` command already shows HP/inventory — extend it to show full sheet
+- [ ] Store sheet in `memory.json` under `"character_sheet"` key
+
+### Graphical UI Options
+
+#### Option A — Flask Web UI (Recommended for hackathon, ~2-3 hrs)
+A simple web wrapper around the existing Python backend:
+- Flask serves a chat page with a text input box
+- Stats panel on the right shows character sheet, inventory, quests
+- DM responses stream into the chat window
+- Dice roll results shown as animated numbers
+- No new AI logic needed — just wraps what already exists
+
+#### Option B — Godot (Better long-term, risky for hackathon)
+Godot 4 with GDScript calling a Python HTTP API:
+- Python backend exposes endpoints: `/action`, `/status`, `/npc`
+- Godot handles UI: chat panel, character sheet, dice roll animations, map
+- Estimated hackathon time: 5-6 hrs minimum just for the bridge + basic UI
+- Risk: integration debugging eats most of the time
+- Recommended scope if attempted: chat box + stats panel only, no map or animations
+
+**Hackathon recommendation:** Flask web UI first. If it goes well with time to spare, add one Godot scene as a demo panel.
