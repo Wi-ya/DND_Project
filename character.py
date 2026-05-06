@@ -177,6 +177,47 @@ def generate_npc_profile(name: str, world_description: str, context: str = "") -
     return NPCProfile.model_validate_json(response["message"]["content"])
 
 
+# ── Enemy / Encounter generation ──────────────────────────────────────────────
+
+class EnemyStats(BaseModel):
+    name:            str = Field(..., description="Enemy name e.g. 'Goblin Scout', 'Corrupt Guard'")
+    enemy_type:      str = Field(..., description="Type: beast, humanoid, undead, construct, etc.")
+    hp:              int = Field(..., ge=1,  description="Hit points")
+    armor_class:     int = Field(..., ge=5, le=25, description="Armor class")
+    attack_bonus:    int = Field(..., ge=-2, le=10, description="Attack roll bonus added to d20")
+    damage_dice:     str = Field(..., description="Damage dice notation e.g. '1d6', '2d4'")
+    special_ability: str = Field(..., description="One special ability or notable trait")
+    weakness:        str = Field(..., description="One exploitable weakness or vulnerability")
+    description:     str = Field(..., description="One-sentence physical description")
+
+
+def generate_enemy_stats(enemy_name: str, world_description: str, party_level: int = 1) -> EnemyStats:
+    """
+    Generate stats for an enemy using structured LLM output (lab06 pattern).
+    Called before combat so the MCP tools have real AC and damage values.
+    """
+    response = ollama.chat(
+        model=MODEL,
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "You are a D&D monster designer. Generate balanced enemy stats "
+                    f"appropriate for a level {party_level} party. "
+                    "HP should be 6-30, AC 10-18 for a level 1 encounter. "
+                    "Make the enemy fit the world setting."
+                ),
+            },
+            {
+                "role": "user",
+                "content": f"World: {world_description}\nGenerate stats for: {enemy_name}",
+            },
+        ],
+        format=EnemyStats.model_json_schema(),
+    )
+    return EnemyStats.model_validate_json(response["message"]["content"])
+
+
 def profile_to_lore_text(profile: NPCProfile) -> str:
     """Convert an NPC profile to a concise lore chunk for RAG storage."""
     return (

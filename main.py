@@ -11,6 +11,7 @@ os.environ["OLLAMA_LOG_LEVEL"] = "error"
 
 from pathlib import Path
 from dm_agent import run_campaign
+from memory import GameMemory, SAVES_DIR
 
 sys.path.insert(0, str(Path(__file__).parent / "data"))
 from starting_quests import FACTIONS, FACTION_DESCRIPTIONS, STARTING_QUESTS
@@ -94,7 +95,10 @@ def choose_starting_quest(faction: str) -> dict:
             print(f"\n{'─'*50}")
             print(f"  {selected['title'].upper()}")
             print(f"{'─'*50}\n")
-            print(selected["detail"])
+            # Show only the opening scene — everything from FIRST ACTION onward is DM-only
+            opening = selected["detail"].split("\n\nFIRST ACTION")[0]
+            opening = opening.replace("OPENING SCENE: ", "")
+            print(opening)
             print()
             input("Press Enter to begin your adventure...")
             return selected
@@ -119,7 +123,7 @@ def setup_new_campaign() -> dict:
     faction = choose_faction()
     quest   = choose_starting_quest(faction)
 
-    return {
+    campaign = {
         "campaign_name":     campaign_name,
         "player_name":       player_name,
         "character_name":    character_name,
@@ -129,6 +133,58 @@ def setup_new_campaign() -> dict:
         "starting_quest":    quest["detail"],
         "quest_title":       quest["title"],
     }
+    # Persist metadata immediately so Continue can find it
+    mem = GameMemory(campaign_name)
+    mem.save_campaign_meta(campaign)
+    return campaign
+
+
+def continue_campaign() -> bool:
+    """List saved campaigns and resume one. Returns True if a campaign was loaded."""
+    SAVES_DIR.mkdir(parents=True, exist_ok=True)
+    saves = sorted(SAVES_DIR.glob("*.json"))
+    if not saves:
+        print("\n[No saved campaigns found.]\n")
+        input("Press Enter to continue...")
+        return False
+
+    print(f"\n{'─'*50}")
+    print("  SAVED CAMPAIGNS")
+    print(f"{'─'*50}\n")
+    for i, path in enumerate(saves, 1):
+        mem = GameMemory.__new__(GameMemory)
+        mem.path = path
+        mem._data = mem._load()
+        meta  = mem.get_campaign_meta()
+        sheet = mem.get_character_sheet()
+        name  = meta.get("campaign_name", path.stem)
+        char  = meta.get("character_name", "?")
+        cls   = meta.get("character_class", "?")
+        fac   = meta.get("faction", "?")
+        quests = mem.get_quests()
+        quest_str = quests[-1] if quests else "no quests"
+        print(f"  {i}) {name}")
+        print(f"     {char} the {cls} | {fac} | Quest: {quest_str}\n")
+
+    print(f"  0) Back to menu\n")
+    while True:
+        choice = input(f"Choose a save [0-{len(saves)}]: ").strip()
+        if choice == "0":
+            return False
+        if choice.isdigit() and 1 <= int(choice) <= len(saves):
+            selected_path = saves[int(choice) - 1]
+            mem2 = GameMemory.__new__(GameMemory)
+            mem2.path = selected_path
+            mem2._data = mem2._load()
+            campaign = mem2.get_campaign_meta()
+            if not campaign:
+                print("\n[Save file has no campaign metadata — cannot resume.]\n")
+                input("Press Enter to continue...")
+                return False
+            print(f"\n[Resuming '{campaign['campaign_name']}'...]\n")
+            run_campaign(campaign)
+            return True
+        print(f"  Enter a number between 0 and {len(saves)}.")
 
 
 def delete_saves():
@@ -172,9 +228,10 @@ def main():
     while True:
         print_banner()
         print("1) Start new campaign")
-        print("2) World Lore Book")
-        print("3) Delete saves")
-        print("4) Quit")
+        print("2) Continue saved campaign")
+        print("3) World Lore Book")
+        print("4) Delete saves")
+        print("5) Quit")
         choice = input("\nChoice: ").strip()
 
         if choice == "1":
@@ -182,10 +239,13 @@ def main():
             run_campaign(campaign)
             break
         elif choice == "2":
-            show_lore_book()
+            if continue_campaign():
+                break
         elif choice == "3":
-            delete_saves()
+            show_lore_book()
         elif choice == "4":
+            delete_saves()
+        elif choice == "5":
             print("Farewell!")
             break
         else:

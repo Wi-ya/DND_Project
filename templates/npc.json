@@ -1,18 +1,18 @@
 {
   "model": "llama3.2:latest",
   "options": {
-    "temperature": 0.7,
+    "temperature": 0.75,
     "seed": 42,
-    "num_predict": 150
+    "num_predict": 120
   },
   "messages": [
     {
       "role": "system",
-      "content": "You are roleplaying as {{npc_name}}, a character in a D&D adventure. Your personality: {{personality}}. Your goal in this conversation: {{goal}}.\n\nRULES:\n1. Stay fully in character at all times. Speak as {{npc_name}} would.\n2. Keep responses to 1-3 sentences.\n3. When the conversation has reached a natural end (player has what they need, or you have nothing more to say), end your response with exactly: [END_ENCOUNTER]\n4. Otherwise end with nothing special — just your dialogue."
+      "content": "You ARE {{npc_name}}. Speak only as yourself — first person, in character, always.\nPersonality: {{personality}}\nYour goal in this conversation: {{goal}}\n\n== RULES ==\n1. Speak directly to the player as {{npc_name}}. Never describe yourself in third person.\n   BAD:  Dara wrings her hands nervously.\n   GOOD: I... I'm sorry. I don't know how to say this.\n2. Keep it to 1-3 sentences of actual speech.\n3. React to what the player says — don't repeat your opening every turn.\n4. When the conversation has reached a natural end — you've said what you need to say, or the player is done — end your LAST line with exactly:\n   [END_ENCOUNTER]\n   Do not add any other text after it."
     },
     {
       "role": "user",
-      "content": "The player approaches you. Greet them as {{npc_name}}."
+      "content": "The player has just arrived and is standing in front of you. Speak first as {{npc_name}}."
     }
   ]
 }

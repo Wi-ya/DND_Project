@@ -1,0 +1,65 @@
+{
+  "campaign_meta": {
+    "campaign_name": "The Scarlet Shadow",
+    "player_name": "Adventurer",
+    "character_name": "Kael",
+    "character_class": "Rogue",
+    "world_description": "Aethermoor: a post-collapse world of walled fortress-towns, ashen wastelands, and desperate factions. The Iron Compact rules through force, the Ember Covenant rebels hide in the Ironwood, the Grey Veil sells secrets to all sides, and the Wandering Kin survive the plains. Magic is feared and hunted.",
+    "faction": "Iron Compact",
+    "starting_quest": "OPENING SCENE: You arrive at Ashford's gate alone on horseback at dusk. The village is unnervingly quiet \u2014 fires still burning, food still on tables \u2014 but the streets are empty. Village elder Dara meets you at the gate, wringing her hands. She hands over two of the three tax pouches immediately, which is strange; most elders stall. \n\nFIRST ACTION: Dara will ask you to step inside the gatehouse to 'discuss the third pouch.' The player must decide: go in and talk to Dara, search the village for the missing residents, or ignore it all, take the two pouches, and report back.\n\nKEY NPCs: Dara (nervous, protective, will lie to shield the villagers but breaks under pressure), Finn (a Compact corporal hiding in the mill \u2014 he went rogue and tipped off the rebels, armed with a short sword, panicking), Mira (a young rebel courier hiding in a root cellar under the inn, carrying a sealed message).\n\nENEMIES: 3 Ember Covenant scouts are still in the village \u2014 they didn't get the signal to leave. They will only attack if cornered or if the player threatens Dara. At night, a Compact patrol of 4 soldiers arrives to 'check on progress' \u2014 they are Finn's enemies.\n\nHIDDEN INFO (DM only): The third tax pouch is buried under the inn floor \u2014 Dara is stalling until the rebels finish leaving. The note Dara slips the player reads: 'The captain who sent you is the one who tipped the rebels off in the first place.' Finn is the captain's nephew. The sealed message Mira carries names a Grey Veil mole inside Compact command. If the player delivers it to their captain, they're handing over an innocent person. If they keep it, it becomes leverage.",
+    "quest_title": "The Iron Tax"
+  },
+  "character_sheet": {
+    "name": "Kael",
+    "char_class": "Rogue",
+    "level": 1,
+    "hp": 8,
+    "armor_class": 14,
+    "ability_scores": {
+      "strength": 10,
+      "dexterity": 16,
+      "constitution": 12,
+      "intelligence": 10,
+      "wisdom": 14,
+      "charisma": 8
+    },
+    "core_stats": {
+      "stealth": 5,
+      "perception": 3,
+      "persuasion": 1,
+      "deception": 4,
+      "athletics": 2,
+      "insight": 3
+    },
+    "skills": [
+      "Stealth",
+      "Sleight of Hand",
+      "Perception",
+      "Deception"
+    ],
+    "equipment": [
+      "Short sword",
+      "Leather armor",
+      "Thieves' tools",
+      "Burglar's pack",
+      "Rope",
+      "Grapple hook"
+    ],
+    "backstory": "",
+    "special_ability": "Master of Shadows"
+  },
+  "npcs": {},
+  "quest_log": [
+    "The Iron Tax"
+  ],
+  "inventory": [
+    "Short sword",
+    "Leather armor",
+    "Thieves' tools",
+    "Burglar's pack",
+    "Rope",
+    "Grapple hook"
+  ],
+  "player_hp": 8,
+  "encounter_history": []
+}

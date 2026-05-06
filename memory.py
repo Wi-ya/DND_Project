@@ -32,6 +32,7 @@ class GameMemory:
             with open(self.path, "r") as f:
                 return json.load(f)
         return {
+            "campaign_meta": {},
             "character_sheet": None,
             "npcs": {},
             "quest_log": [],
@@ -39,6 +40,14 @@ class GameMemory:
             "player_hp": 20,
             "encounter_history": [],
         }
+
+    def save_campaign_meta(self, meta: dict):
+        """Persist the campaign dict so it can be resumed later."""
+        self._data["campaign_meta"] = meta
+        self.save()
+
+    def get_campaign_meta(self) -> dict:
+        return self._data.get("campaign_meta", {})
 
     def get_character_sheet(self) -> Optional[dict]:
         return self._data.get("character_sheet")

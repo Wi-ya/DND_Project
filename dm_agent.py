@@ -27,6 +27,7 @@ from langgraph.prebuilt import create_react_agent
 from langchain_ollama import ChatOllama
 
 from util.llm_utils import AgentTemplate
+from tts import get_engine
 from character import (
     generate_npc_profile, profile_to_lore_text, NPCProfile,
     generate_character_sheet, format_character_sheet, CharacterSheet,
@@ -52,6 +53,9 @@ def clean(text: str) -> str:
     """Strip all routing tags before displaying to the player."""
     for pattern in (NPC_TAG, COMBAT_TAG, CONTINUE_TAG, END_TAG, DEFEATED_TAG, FLED_TAG):
         text = pattern.sub("", text)
+    # Strip verbose routing block if model outputs it as a list instead of a bare tag
+    text = re.sub(r"ROUTING TAGS?:.*", "", text, flags=re.IGNORECASE | re.DOTALL)
+    text = re.sub(r"-\s*(Friendly|Combat|Story|continues).*", "", text, flags=re.IGNORECASE)
     return text.strip()
 
 
@@ -84,6 +88,7 @@ def _get_or_generate_npc(name: str, campaign: dict, memory: GameMemory, rag: Lor
 def run_npc_encounter(npc_name: str, campaign: dict, memory: GameMemory, rag: LoreRAG):
     """Run a sub-loop with a dynamically generated NPC agent."""
     profile = _get_or_generate_npc(npc_name, campaign, memory, rag)
+    tts = get_engine()
 
     print(f"\n{'─'*50}")
     print(f"  NPC: {profile.name} — {profile.role}")
@@ -103,6 +108,7 @@ def run_npc_encounter(npc_name: str, campaign: dict, memory: GameMemory, rag: Lo
     while True:
         display = clean(response)
         print(f"\n{profile.name}: {display}\n")
+        tts.speak_async(display, mode="npc", npc_name=profile.name)
         conversation_lines.append(f"{profile.name}: {display}")
 
         if END_TAG.search(response):
@@ -111,6 +117,7 @@ def run_npc_encounter(npc_name: str, campaign: dict, memory: GameMemory, rag: Lo
 
         try:
             player_input = input("You: ").strip()
+            tts.stop()
             if not player_input:
                 continue
             conversation_lines.append(f"Player: {player_input}")
@@ -230,6 +237,7 @@ async def _run_combat_async(enemy_name: str, memory: GameMemory, campaign: dict)
 
                 print("Combat options: (a)ttack  |  (f)lee  |  or describe your action")
                 player_input = input("You: ").strip()
+                get_engine().stop()
                 if not player_input:
                     continue
 
@@ -305,6 +313,8 @@ def run_campaign(campaign: dict):
     print(f"{'═'*50}\n")
     print("Type /help to see all commands.\n")
 
+    tts = get_engine()
+
     dm = AgentTemplate.from_file(TEMPLATES / "dm.json", **campaign)
     response = dm.start_chat()
     new_response = True
@@ -313,6 +323,7 @@ def run_campaign(campaign: dict):
         if new_response:
             display = clean(response)
             print(f"\nDM: {display}\n")
+            tts.speak_async(display, mode="dm")
         new_response = False
 
         npc_match    = NPC_TAG.search(response)
@@ -323,8 +334,10 @@ def run_campaign(campaign: dict):
             profile = run_npc_encounter(npc_name, campaign, memory, rag)
             try:
                 response = dm.send(
-                    f"The conversation with {profile.name} ({profile.role}) has ended. "
-                    f"Briefly acknowledge what just happened and move the story forward."
+                    f"The conversation with {profile.name} has ended. "
+                    f"Describe only what the player observes next — the environment, "
+                    f"what {profile.name} does (no speech), and where the story goes. "
+                    f"Do NOT write any NPC dialogue."
                 )
                 new_response = True
             except StopIteration:
@@ -338,16 +351,18 @@ def run_campaign(campaign: dict):
             try:
                 response = dm.send(
                     f"Combat with {enemy_name} has ended. {result_note} "
-                    f"Narrate the aftermath briefly then move the story forward."
+                    f"Describe only the environment and what the player observes. "
+                    f"Do NOT write any NPC dialogue or combat actions."
                 )
                 new_response = True
             except StopIteration:
                 break
             continue
 
-        # Normal story — get player input
+        # Normal story — get player input (typing Enter also skips TTS)
         try:
             player_input = input("You: ").strip()
+            tts.stop()
         except (EOFError, KeyboardInterrupt):
             print("\n[Session ended.]")
             memory.save()
@@ -397,12 +412,24 @@ def run_campaign(campaign: dict):
             print(f"{'─'*42}\n")
             continue
 
+        if player_input in ("/tts on", "/tts off"):
+            if player_input == "/tts on":
+                tts.enabled = True
+                print("\n[TTS narration ON]\n")
+            else:
+                tts.enabled = False
+                tts.stop()
+                print("\n[TTS narration OFF]\n")
+            continue
+
         if player_input == "/help":
             print(f"\n── Commands {'─'*30}")
             print("  /status    — full character sheet")
             print("  /inventory — current items")
             print("  /quests    — quest log")
             print("  /history   — recent encounter log")
+            print("  /tts on    — enable voiced narration")
+            print("  /tts off   — disable voiced narration")
             print("  /exit      — save and quit")
             print(f"{'─'*42}\n")
             continue
